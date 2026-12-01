@@ -35,6 +35,18 @@ Optional: `Pwm.App.exe --data <folder>` uses another data folder (default: `%LOC
 * **Decoy entries (honeypots):** realistic fake entries that blend in with real data. The decoy flag lives only inside the encrypted payload. Revealing, copying, editing or deleting a decoy immediately locks all vaults, writes a `HoneypotTriggered` audit event and shows an alert on the lock screen. The list of decoys is only shown after re-entering the password.
 * **Audit log:** security events are stored encrypted inside each vault.
 
+## Appearance (fully customizable)
+
+Sidebar → **Appearance** (or Settings → Appearance…), all changes preview live:
+
+* **Templates:** 11 built-in themes (Emerald Dark, Midnight Blue, Graphite Amber, Violet Night, Arctic, Crimson, Terminal, High Contrast, Paper Light, Office Light, Sand Light). Save your own as templates, export them as `.json` and import them on another PC.
+* **Colors:** all 14 colour tokens editable (colour picker with hue/saturation/brightness, palette, or hex). Hover/selection/tint shades are derived automatically.
+* **Typography:** any installed interface font, font size, monospace font for passwords.
+* **Layout:** corner radius (0 = angular), interface scale 70–200 %, sidebar width, accent stripe, status bar, tree counts.
+* **Grid:** row height, grid lines (all/horizontal/vertical/none), alternating rows, bold titles, date format (presets or any .NET format), password mask characters, visible columns.
+
+Stored in `appearance.json`; custom templates in `themes\`.
+
 ## Data folder
 
 ```
