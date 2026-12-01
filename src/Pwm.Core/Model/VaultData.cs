@@ -1,7 +1,20 @@
+// ============================================================================
+// A Project by Studio DLLusion (https://www.dllusion.com)
+// Required Notice: Copyright (c) 2026 DLLusion (https://www.dllusion.com) / .keng (https://www.youtube.com/channel/UC4IqXVd9iyJKWGw0u-aQWBg)
+//
+// Created for the free community, against corporate exploitation.
+// Studio name "DLLusion", website "www.dllusion.com", author name ".keng"
+// and the official YouTube channel link must remain intact and unaltered
+// in all copies and derivative works.
+// ============================================================================
+
+using System.Text.Json.Serialization;
+using Pwm.Core.Security;
+
 namespace Pwm.Core.Model;
 
-/// <summary>The complete decrypted content of one vault. Only ever exists in memory while unlocked.</summary>
-public sealed class VaultData
+/// <summary>The complete content of one vault. Sensitive fields stay encrypted in RAM via <see cref="SecretBuffer"/>.</summary>
+public sealed class VaultData : IDisposable
 {
     public int SchemaVersion { get; set; } = 1;
     public string Name { get; set; } = "Vault";
@@ -11,6 +24,9 @@ public sealed class VaultData
 
     /// <summary>Default rotation interval in days for new entries in this vault.</summary>
     public int DefaultRotationDays { get; set; } = 90;
+
+    /// <summary>Tracks the last honeypot event seen by the owner inside the encrypted payload so deleting outside files cannot hide alerts.</summary>
+    public DateTimeOffset? LastAcknowledgedHoneypotUtc { get; set; }
 
     public static VaultData CreateNew(string name)
     {
@@ -23,6 +39,27 @@ public sealed class VaultData
         data.Categories.Add(new Category { Name = "Social" });
         return data;
     }
+
+    public bool HasUnacknowledgedHoneypotAlert(out AuditEvent? latestAlert)
+    {
+        latestAlert = Audit
+            .Where(a => a.Type == AuditType.HoneypotTriggered)
+            .OrderByDescending(a => a.Time)
+            .FirstOrDefault();
+
+        if (latestAlert == null) return false;
+        return LastAcknowledgedHoneypotUtc == null || latestAlert.Time > LastAcknowledgedHoneypotUtc.Value;
+    }
+
+    public void Wipe()
+    {
+        foreach (var e in Entries) e.Wipe();
+        Entries.Clear();
+        Categories.Clear();
+        Audit.Clear();
+    }
+
+    public void Dispose() => Wipe();
 }
 
 public sealed class Category
@@ -33,15 +70,33 @@ public sealed class Category
     public int SortOrder { get; set; }
 }
 
-public sealed class Entry
+public sealed class Entry : IDisposable
 {
+    private readonly SecretBuffer _password = new();
+    private readonly SecretBuffer _notes = new();
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid? CategoryId { get; set; }
     public string Title { get; set; } = "";
     public string Username { get; set; } = "";
-    public string Password { get; set; } = "";
+
+    public string Password
+    {
+        get => _password.Reveal();
+        set => _password.Set(value);
+    }
+
+    [JsonIgnore]
+    public bool HasPassword => !_password.IsEmpty;
+
     public string Url { get; set; } = "";
-    public string Notes { get; set; } = "";
+
+    public string Notes
+    {
+        get => _notes.Reveal();
+        set => _notes.Set(value);
+    }
+
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
     public DateTimeOffset ModifiedAt { get; set; } = DateTimeOffset.Now;
     public DateTimeOffset PasswordChangedAt { get; set; } = DateTimeOffset.Now;
@@ -52,7 +107,7 @@ public sealed class Entry
 
     /// <summary>
     /// Decoy entry. Indistinguishable from real entries in the UI and on disk (flag lives inside the
-    /// encrypted payload). Any access (reveal, copy, edit, export) triggers lock + alert + audit.
+    /// encrypted payload). Any access (reveal, copy, edit, move, export) triggers lock + alert + audit.
     /// </summary>
     public bool IsHoneypot { get; set; }
 
@@ -71,22 +126,47 @@ public sealed class Entry
     /// <summary>Sets a new password, archiving the old one.</summary>
     public void ChangePassword(string newPassword, DateTimeOffset now, int keepHistory = 10)
     {
-        if (newPassword == Password) return;
-        if (!string.IsNullOrEmpty(Password))
+        var current = Password;
+        if (newPassword == current) return;
+        if (!string.IsNullOrEmpty(current))
         {
-            PasswordHistory.Insert(0, new PasswordHistoryItem { Password = Password, ChangedAt = PasswordChangedAt });
-            if (PasswordHistory.Count > keepHistory) PasswordHistory.RemoveRange(keepHistory, PasswordHistory.Count - keepHistory);
+            PasswordHistory.Insert(0, new PasswordHistoryItem { Password = current, ChangedAt = PasswordChangedAt });
+            while (PasswordHistory.Count > keepHistory)
+            {
+                PasswordHistory[^1].Wipe();
+                PasswordHistory.RemoveAt(PasswordHistory.Count - 1);
+            }
         }
         Password = newPassword;
         PasswordChangedAt = now;
         ModifiedAt = now;
     }
+
+    public void Wipe()
+    {
+        _password.Wipe();
+        _notes.Wipe();
+        foreach (var h in PasswordHistory) h.Wipe();
+        PasswordHistory.Clear();
+    }
+
+    public void Dispose() => Wipe();
 }
 
-public sealed class PasswordHistoryItem
+public sealed class PasswordHistoryItem : IDisposable
 {
-    public string Password { get; set; } = "";
+    private readonly SecretBuffer _password = new();
+
+    public string Password
+    {
+        get => _password.Reveal();
+        set => _password.Set(value);
+    }
+
     public DateTimeOffset ChangedAt { get; set; }
+
+    public void Wipe() => _password.Wipe();
+    public void Dispose() => Wipe();
 }
 
 public enum ExpiryStatus { Disabled, Ok, ExpiringSoon, Expired }

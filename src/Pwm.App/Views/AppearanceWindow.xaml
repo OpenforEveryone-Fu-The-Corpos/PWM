@@ -1,0 +1,237 @@
+<Window x:Class="Pwm.App.Views.AppearanceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Loc.Appear.Title}" Width="980" Height="700" MinWidth="820" MinHeight="560" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource BaseWindow}">
+    <Window.Resources>
+        <Style x:Key="SettingRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,6"/>
+        </Style>
+        <Style x:Key="SettingLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="200"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="ValueBadge" TargetType="TextBlock">
+            <Setter Property="Width" Value="58"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}"/>
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+        </Style>
+        <Style x:Key="Section" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Bg2}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius}"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="{DynamicResource StripeHeight}" Background="{DynamicResource Accent}"/>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Bg0}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,12">
+            <DockPanel>
+                <Button Content="{DynamicResource Loc.Appear.Reset}" Click="OnReset" Margin="0"/>
+                <TextBlock Text="{DynamicResource Loc.Appear.LiveHint}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{DynamicResource Loc.Common.Cancel}" IsCancel="True" MinWidth="90" Click="OnCancel"/>
+                    <Button Content="{DynamicResource Loc.Common.Save}" IsDefault="True" MinWidth="100" Style="{StaticResource PrimaryButton}" Click="OnSave"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="290"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- templates -->
+            <DockPanel Background="{DynamicResource Bg0}">
+                <StackPanel DockPanel.Dock="Top" Margin="20,18,20,8">
+                    <TextBlock Text="{DynamicResource Loc.Appear.Title}" Style="{StaticResource H1}" FontSize="19"/>
+                    <TextBlock Text="{DynamicResource Loc.Appear.Templates}" Style="{StaticResource Caption}" Margin="0,14,0,0"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="16,8,16,16">
+                    <Button Content="{DynamicResource Loc.Appear.SaveTemplate}" Click="OnSaveTemplate" HorizontalContentAlignment="Center" Margin="0,2"/>
+                    <UniformGrid Columns="3">
+                        <Button Content="{DynamicResource Loc.Appear.Import}" Click="OnImport" Margin="0,2,2,2"/>
+                        <Button Content="{DynamicResource Loc.Appear.Export}" Click="OnExport" Margin="2"/>
+                        <Button x:Name="DeleteTemplateBtn" Content="{DynamicResource Loc.Common.Delete}" Click="OnDeleteTemplate" Margin="2,2,0,2" Style="{StaticResource DangerButton}"/>
+                    </UniformGrid>
+                </StackPanel>
+                <ListBox x:Name="TemplateList" Background="Transparent" BorderThickness="0" Margin="12,0"
+                         SelectionChanged="OnTemplateSelected" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Margin" Value="0,2"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="b" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                                                CornerRadius="{DynamicResource Radius}" Padding="10,8">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentTint}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <!-- mini preview of the theme -->
+                                <Border DockPanel.Dock="Left" Width="64" Height="34" Background="{Binding Bg}" BorderBrush="{Binding LineBrush}" BorderThickness="1" Margin="0,0,10,0">
+                                    <Grid>
+                                        <Border Width="16" HorizontalAlignment="Left" Background="{Binding Side}"/>
+                                        <Border Height="5" Width="30" Background="{Binding AccentBrush}" Margin="22,6,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                                        <Border Height="3" Width="36" Background="{Binding TextBrush}" Opacity="0.7" Margin="22,16,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                                        <Border Height="3" Width="24" Background="{Binding TextBrush}" Opacity="0.4" Margin="22,23,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Kind}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- settings -->
+            <TabControl Grid.Column="1" Margin="24,16,24,0">
+                <TabItem Header="Colors">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,12">
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                                       Text="Click a swatch to pick a colour, or type any hex value (#RRGGBB). Hover, selection and tint shades are derived automatically from these colours."/>
+                            <Border Style="{StaticResource Section}">
+                                <ItemsControl x:Name="ColorRows"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Typography">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,12">
+                            <Border Style="{StaticResource Section}">
+                                <StackPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Interface font" Style="{StaticResource SettingLabel}"/>
+                                        <ComboBox x:Name="UiFontCombo" SelectionChanged="OnChanged"/>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Font size" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Value, ElementName=FontSizeSlider, StringFormat={}{0:0} px}" Style="{StaticResource ValueBadge}"/>
+                                        <Slider x:Name="FontSizeSlider" Minimum="10" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnChanged"/>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Password font (monospace)" Style="{StaticResource SettingLabel}"/>
+                                        <ComboBox x:Name="MonoFontCombo" SelectionChanged="OnChanged"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="PREVIEW" Style="{StaticResource Caption}"/>
+                            <Border Style="{StaticResource Section}">
+                                <StackPanel>
+                                    <TextBlock Text="The quick brown fox jumps over the lazy dog" Style="{StaticResource H1}" FontSize="18"/>
+                                    <TextBlock Text="Online banking · dev@example.com · expires 2027-03-01" Foreground="{DynamicResource TextDim}" Margin="0,4,0,0"/>
+                                    <TextBlock Text="Il1O0 · 7v$K9q!mZ2#pR" FontFamily="{DynamicResource Mono}" Foreground="{DynamicResource Accent}" FontSize="16" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Layout">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,12">
+                            <Border Style="{StaticResource Section}">
+                                <StackPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Corner radius (0 = angular)" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Value, ElementName=RadiusSlider, StringFormat={}{0:0} px}" Style="{StaticResource ValueBadge}"/>
+                                        <Slider x:Name="RadiusSlider" Minimum="0" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnChanged"/>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Interface scale" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Value, ElementName=ScaleSlider, StringFormat={}{0:0} %}" Style="{StaticResource ValueBadge}"/>
+                                        <Slider x:Name="ScaleSlider" Minimum="70" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnChanged"/>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Sidebar width" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Value, ElementName=SidebarSlider, StringFormat={}{0:0} px}" Style="{StaticResource ValueBadge}"/>
+                                        <Slider x:Name="SidebarSlider" Minimum="180" Maximum="480" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="OnChanged"/>
+                                    </DockPanel>
+                                    <CheckBox x:Name="StripeCheck" Content="Accent stripe on top of dialogs" Margin="0,10,0,4" Click="OnChanged"/>
+                                    <CheckBox x:Name="StatusBarCheck" Content="Show status bar" Margin="0,4" Click="OnChanged"/>
+                                    <CheckBox x:Name="CountsCheck" Content="Show entry counts in the vault tree" Margin="0,4" Click="OnChanged"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Grid">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,12">
+                            <Border Style="{StaticResource Section}">
+                                <StackPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Row height (density)" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Value, ElementName=RowHeightSlider, StringFormat={}{0:0} px}" Style="{StaticResource ValueBadge}"/>
+                                        <Slider x:Name="RowHeightSlider" Minimum="20" Maximum="56" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnChanged"/>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Grid lines" Style="{StaticResource SettingLabel}"/>
+                                        <ComboBox x:Name="GridLinesCombo" SelectionChanged="OnChanged">
+                                            <ComboBoxItem Content="All (spreadsheet)"/>
+                                            <ComboBoxItem Content="Horizontal only"/>
+                                            <ComboBoxItem Content="Vertical only"/>
+                                            <ComboBoxItem Content="None"/>
+                                        </ComboBox>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Date format" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock x:Name="DatePreview" DockPanel.Dock="Right" Width="120" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextDim}"/>
+                                        <ComboBox x:Name="DateCombo" Width="150" DockPanel.Dock="Left" SelectionChanged="OnDatePreset">
+                                            <ComboBoxItem Content="yyyy-MM-dd"/>
+                                            <ComboBoxItem Content="dd.MM.yyyy"/>
+                                            <ComboBoxItem Content="MM/dd/yyyy"/>
+                                            <ComboBoxItem Content="d MMM yyyy"/>
+                                            <ComboBoxItem Content="dd.MM.yy"/>
+                                        </ComboBox>
+                                        <TextBox x:Name="DateBox" Margin="8,2,0,2" TextChanged="OnChanged" ToolTip="Any .NET date format string"/>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBlock Text="Password mask" Style="{StaticResource SettingLabel}"/>
+                                        <TextBox x:Name="MaskBox" TextChanged="OnChanged"/>
+                                    </DockPanel>
+                                    <CheckBox x:Name="AltRowsCheck" Content="Alternating row shading" Margin="0,10,0,4" Click="OnChanged"/>
+                                    <CheckBox x:Name="BoldTitlesCheck" Content="Bold titles" Margin="0,4" Click="OnChanged"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="VISIBLE COLUMNS" Style="{StaticResource Caption}"/>
+                            <Border Style="{StaticResource Section}">
+                                <WrapPanel x:Name="ColumnChecks"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>

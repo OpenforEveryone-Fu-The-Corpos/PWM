@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 510" width="1200" height="510" role="img" aria-labelledby="bentoTitle bentoDesc">
+  <title id="bentoTitle">PWM · Core Capabilities Bento Grid</title>
+  <desc id="bentoDesc">Six core security and usability pillars of PWM by Studio DLLusion and .keng.</desc>
+  <defs>
+    <linearGradient id="bentoChassis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07080C" />
+      <stop offset="100%" stop-color="#0D1017" />
+    </linearGradient>
+    <pattern id="bentoGrid32" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1" />
+    </pattern>
+    <linearGradient id="bentoCardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10141F" />
+      <stop offset="100%" stop-color="#0A0D14" />
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="508" rx="14" fill="url(#bentoChassis)" stroke="#1E2433" stroke-width="2" />
+  <rect x="2" y="2" width="1196" height="506" rx="13" fill="url(#bentoGrid32)" />
+
+  <path d="M 16 38 L 16 16 L 38 16" fill="none" stroke="#FF1E2D" stroke-width="2" stroke-linecap="square" />
+  <path d="M 1162 16 L 1184 16 L 1184 38" fill="none" stroke="#FF1E2D" stroke-width="2" stroke-linecap="square" />
+  <path d="M 16 472 L 16 494 L 38 494" fill="none" stroke="#FF1E2D" stroke-width="2" stroke-linecap="square" />
+  <path d="M 1162 494 L 1184 494 L 1184 472" fill="none" stroke="#FF1E2D" stroke-width="2" stroke-linecap="square" />
+
+  <text x="44" y="42" font-family="Cascadia Mono, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.4" fill="#10B981">
+    CORE CAPABILITIES · SIX VAULT PILLARS
+  </text>
+  <text x="1156" y="42" text-anchor="end" font-family="Cascadia Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#94A3B8">
+    STUDIO <tspan fill="#FFFFFF" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="900">DLL</tspan><tspan fill="#FF1E2D" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="900">usion</tspan> · WWW.DLLUSION.COM
+  </text>
+
+  <!-- Card 1 -->
+  <g transform="translate(44, 68)">
+    <rect x="0" y="0" width="356" height="192" rx="10" fill="url(#bentoCardBg)" stroke="#22293A" stroke-width="1.2" />
+    <rect x="20" y="0" width="90" height="2.5" rx="1.25" fill="#10B981" />
+    <rect x="22" y="22" width="30" height="30" rx="7" fill="#0B241D" stroke="#10B981" stroke-opacity="0.5" stroke-width="1" />
+    <rect x="31" y="36" width="12" height="9" rx="1.5" fill="none" stroke="#34D399" stroke-width="1.5" />
+    <path d="M 33.5 36 V 33 A 3.5 3.5 0 0 1 40.5 33 V 36" fill="none" stroke="#34D399" stroke-width="1.5" />
+    <text x="64" y="34" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#10B981">01 // AUTHENTICATED ENVELOPE</text>
+    <text x="64" y="51" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">AES-256-GCM &amp; Argon2id</text>
+    <text x="22" y="84" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">256 MiB Argon2id key derivation with</text>
+    <text x="22" y="104" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">GCM-authenticated headers so tampering</text>
+    <text x="22" y="124" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">or KDF downgrade attempts fail instantly.</text>
+    <rect x="22" y="148" width="186" height="24" rx="4" fill="#111623" stroke="#242C3F" stroke-width="1" />
+    <text x="115" y="164" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#34D399">256 MiB · 4 ITERATIONS</text>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(422, 68)">
+    <rect x="0" y="0" width="356" height="192" rx="10" fill="url(#bentoCardBg)" stroke="#22293A" stroke-width="1.2" />
+    <rect x="20" y="0" width="90" height="2.5" rx="1.25" fill="#FF1E2D" />
+    <rect x="22" y="22" width="30" height="30" rx="7" fill="#210E14" stroke="#FF1E2D" stroke-opacity="0.5" stroke-width="1" />
+    <path d="M 31 35 A 7 7 0 0 1 43 32 M 43 39 A 7 7 0 0 1 31 42" fill="none" stroke="#FF6B72" stroke-width="1.6" stroke-linecap="round" />
+    <text x="64" y="34" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FF6B72">02 // FORWARD KEY HYGIENE</text>
+    <text x="64" y="51" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">True DataKey Rotation</text>
+    <text x="22" y="84" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">Changing your password rotates the 256-bit</text>
+    <text x="22" y="104" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">vault DataKey and atomically re-keys all</text>
+    <text x="22" y="124" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">local backups onto fresh independent keys.</text>
+    <rect x="22" y="148" width="186" height="24" rx="4" fill="#111623" stroke="#242C3F" stroke-width="1" />
+    <text x="115" y="164" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#F1F5F9">RE-KEYED BACKUP HISTORY</text>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(800, 68)">
+    <rect x="0" y="0" width="356" height="192" rx="10" fill="url(#bentoCardBg)" stroke="#22293A" stroke-width="1.2" />
+    <rect x="20" y="0" width="90" height="2.5" rx="1.25" fill="#10B981" />
+    <rect x="22" y="22" width="30" height="30" rx="7" fill="#0B241D" stroke="#10B981" stroke-opacity="0.5" stroke-width="1" />
+    <path d="M 37 28 L 44 31 V 37 C 44 41.5 41 44.5 37 46 C 33 44.5 30 41.5 30 37 V 31 Z" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linejoin="round" />
+    <text x="64" y="34" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#10B981">03 // INTRUSION TRIPWIRES</text>
+    <text x="64" y="51" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">Decoy Honeypot Entries</text>
+    <text x="22" y="84" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">Indistinguishable realistic or custom decoy</text>
+    <text x="22" y="104" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">entries immediately lock all open vaults</text>
+    <text x="22" y="124" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">&amp; seal a HoneypotTriggered audit alert.</text>
+    <rect x="22" y="148" width="186" height="24" rx="4" fill="#111623" stroke="#242C3F" stroke-width="1" />
+    <text x="115" y="164" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#34D399">INSTANT VAULT LOCKDOWN</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(44, 282)">
+    <rect x="0" y="0" width="356" height="192" rx="10" fill="url(#bentoCardBg)" stroke="#22293A" stroke-width="1.2" />
+    <rect x="20" y="0" width="90" height="2.5" rx="1.25" fill="#FF1E2D" />
+    <rect x="22" y="22" width="30" height="30" rx="7" fill="#210E14" stroke="#FF1E2D" stroke-opacity="0.5" stroke-width="1" />
+    <rect x="29" y="30" width="16" height="14" rx="2" fill="none" stroke="#FF6B72" stroke-width="1.5" />
+    <line x1="29" y1="44" x2="45" y2="30" stroke="#FF6B72" stroke-width="1.4" />
+    <text x="64" y="34" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FF6B72">04 // MEMORY &amp; SCREEN SHIELD</text>
+    <text x="64" y="51" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">RAM Cipher &amp; Capture Block</text>
+    <text x="22" y="84" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">Secrets stay encrypted in RAM via ephemeral</text>
+    <text x="22" y="104" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">AES-GCM buffers; Win32 SetWindowDisplayAffinity</text>
+    <text x="22" y="124" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">blocks screenshots, Recall &amp; screen capture.</text>
+    <rect x="22" y="148" width="186" height="24" rx="4" fill="#111623" stroke="#242C3F" stroke-width="1" />
+    <text x="115" y="164" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#FF6B72">WDA_EXCLUDEFROMCAPTURE</text>
+  </g>
+
+  <!-- Card 5 -->
+  <g transform="translate(422, 282)">
+    <rect x="0" y="0" width="356" height="192" rx="10" fill="url(#bentoCardBg)" stroke="#22293A" stroke-width="1.2" />
+    <rect x="20" y="0" width="90" height="2.5" rx="1.25" fill="#10B981" />
+    <rect x="22" y="22" width="30" height="30" rx="7" fill="#0B241D" stroke="#10B981" stroke-opacity="0.5" stroke-width="1" />
+    <circle cx="34" cy="37" r="4" fill="none" stroke="#34D399" stroke-width="1.5" />
+    <path d="M 38 37 H 45 V 40" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linecap="round" />
+    <text x="64" y="34" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#10B981">05 // SECOND FACTOR &amp; OS SEAL</text>
+    <text x="64" y="51" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">Keyfile, DPAPI &amp; Guard</text>
+    <text x="22" y="84" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">Optional 64-byte CSPRNG keyfiles, optional</text>
+    <text x="22" y="104" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">Windows DPAPI user binding, scramble keypad</text>
+    <text x="22" y="124" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">&amp; tamper-sealed brute-force lockout state.</text>
+    <rect x="22" y="148" width="186" height="24" rx="4" fill="#111623" stroke="#242C3F" stroke-width="1" />
+    <text x="115" y="164" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#34D399">NTFS USER SID SEALED</text>
+  </g>
+
+  <!-- Card 6 -->
+  <g transform="translate(800, 282)">
+    <rect x="0" y="0" width="356" height="192" rx="10" fill="url(#bentoCardBg)" stroke="#22293A" stroke-width="1.2" />
+    <rect x="20" y="0" width="90" height="2.5" rx="1.25" fill="#FF1E2D" />
+    <rect x="22" y="22" width="30" height="30" rx="7" fill="#210E14" stroke="#FF1E2D" stroke-opacity="0.5" stroke-width="1" />
+    <circle cx="37" cy="37" r="7" fill="none" stroke="#FF6B72" stroke-width="1.5" />
+    <line x1="30" y1="37" x2="44" y2="37" stroke="#FF6B72" stroke-width="1.2" />
+    <text x="64" y="34" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FF6B72">06 // GLOBAL &amp; CUSTOMIZABLE</text>
+    <text x="64" y="51" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">46 Languages &amp; 11 Themes</text>
+    <text x="22" y="84" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">Instant live switching across 46 languages</text>
+    <text x="22" y="104" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">(including RTL &amp; JSON packs) plus a live</text>
+    <text x="22" y="124" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#CBD5E1">Appearance Studio with full colour control.</text>
+    <rect x="22" y="148" width="186" height="24" rx="4" fill="#111623" stroke="#242C3F" stroke-width="1" />
+    <text x="115" y="164" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#F1F5F9">LIVE APPEARANCE STUDIO</text>
+  </g>
+</svg>

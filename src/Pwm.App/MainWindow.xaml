@@ -1,0 +1,351 @@
+﻿<Window x:Class="Pwm.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Pwm.App.ViewModels"
+        xmlns:v="clr-namespace:Pwm.App.Views"
+        xmlns:model="clr-namespace:Pwm.Core.Model;assembly=Pwm.Core"
+        Title="{DynamicResource Loc.App.WindowTitle}" Width="1280" Height="760" MinWidth="900" MinHeight="520"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource BaseWindow}">
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Control" Command="{x:Static ApplicationCommands.New}"/>
+        <KeyBinding Key="L" Modifiers="Control" Command="{x:Static NavigationCommands.BrowseStop}"/>
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.New}" Executed="OnNewEntry"/>
+        <CommandBinding Command="{x:Static NavigationCommands.BrowseStop}" Executed="OnLock"/>
+    </Window.CommandBindings>
+
+    <Window.Resources>
+        <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="Transparent" BorderThickness="2,0,0,0" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource Bg2}"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="270" MinWidth="180"/>
+                <ColumnDefinition Width="1"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ================= Sidebar ================= -->
+            <DockPanel Background="{DynamicResource Bg0}">
+                <!-- brand -->
+                <Border DockPanel.Dock="Top" Padding="18,18,18,14">
+                    <StackPanel Orientation="Horizontal">
+                        <v:BrandLogo Size="38"/>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="PWM" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Text}"/>
+                                <TextBlock Text=" · DLLusion" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" VerticalAlignment="Bottom" Margin="2,0,0,2"/>
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Loc.App.Subtitle}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- bottom actions -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
+                    <Border Height="1" Background="{DynamicResource Line}" Margin="16,0,16,8"/>
+                    <Button AutomationProperties.Name="Password generator" Style="{StaticResource NavButton}" Click="OnGenerator">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8D7;"/><TextBlock Text="{DynamicResource Loc.Nav.Generator}"/></StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Decoy entries" Style="{StaticResource NavButton}" Click="OnManageDecoys">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xEA18;"/><TextBlock Text="{DynamicResource Loc.Nav.Decoys}"/></StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Audit log" Style="{StaticResource NavButton}" Click="OnAudit">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE9D9;"/><TextBlock Text="{DynamicResource Loc.Nav.Audit}"/></StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Backups" Style="{StaticResource NavButton}" Click="OnBackups">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE777;"/><TextBlock Text="{DynamicResource Loc.Nav.Backups}"/></StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Appearance" Style="{StaticResource NavButton}" Click="OnAppearance">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE790;"/><TextBlock Text="{DynamicResource Loc.Nav.Appearance}"/></StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Settings" Style="{StaticResource NavButton}" Click="OnSettings">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE713;"/><TextBlock Text="{DynamicResource Loc.Nav.Settings}"/></StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Lock now" Margin="16,10,16,0" Padding="10,8" Click="OnLock" ToolTip="Ctrl+L">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" Foreground="{DynamicResource Accent}"/><TextBlock Text="{DynamicResource Loc.Nav.LockNow}"/></StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- vault tree -->
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="18,8,10,4">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="6,2" ToolTip="{DynamicResource Loc.Nav.NewVault}" Click="OnNewVault">
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource Icons}" FontSize="11"/>
+                        </Button>
+                        <TextBlock Text="{DynamicResource Loc.Nav.Vaults}" Style="{StaticResource Caption}" Margin="0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TreeView x:Name="Tree" Padding="8,2" Margin="0,0,0,8"
+                              SelectedItemChanged="OnTreeSelectionChanged" AllowDrop="True"
+                              PreviewMouseLeftButtonDown="OnTreeMouseDown" PreviewMouseMove="OnTreeMouseMove"
+                              DragOver="OnTreeDragOver" Drop="OnTreeDrop" MouseDoubleClick="OnTreeDoubleClick">
+                        <TreeView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{DynamicResource Loc.Menu.NewCategory}" Click="OnNewCategory"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.NewSubcategory}" Click="OnNewSubcategory"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.Rename}" Click="OnRenameNode"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.DeleteCategory}" Click="OnDeleteCategory"/>
+                                <Separator/>
+                                <MenuItem Header="{DynamicResource Loc.Nav.NewVault}" Click="OnNewVault"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.UnlockVault}" Click="OnUnlockVault"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.LockThisVault}" Click="OnLockVault"/>
+                            </ContextMenu>
+                        </TreeView.ContextMenu>
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                <Setter Property="Padding" Value="4,5"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate DataType="{x:Type vm:TreeNode}" ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" Margin="0,1,8,0" FontSize="13">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextDim}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVault}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Header}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVault}" Value="True">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Border Background="{DynamicResource Bg3}" Padding="6,0" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding CountVisibility}" CornerRadius="{DynamicResource RadiusSmall}">
+                                        <TextBlock Text="{Binding CountText}" Foreground="{DynamicResource TextDim}" FontSize="10"/>
+                                    </Border>
+                                </StackPanel>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </DockPanel>
+            </DockPanel>
+
+            <Border Grid.Column="1" Background="{DynamicResource Line}"/>
+            <GridSplitter Grid.Column="1" Width="5" Margin="-2,0" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+            <!-- ================= Content ================= -->
+            <DockPanel Grid.Column="2" Background="{DynamicResource Bg1}">
+                <!-- Persistent in-vault Honeypot Alert Banner -->
+                <Border x:Name="HoneypotBanner" DockPanel.Dock="Top" Visibility="Collapsed" Background="{DynamicResource DangerTint}"
+                        BorderBrush="{DynamicResource Danger}" BorderThickness="0,0,0,1" Padding="24,9">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource Loc.Common.Ok}" Padding="10,3" Click="OnAcknowledgeHoneypot"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Danger}" FontSize="15" Margin="0,1,10,0"/>
+                            <TextBlock x:Name="HoneypotBannerText" Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- header -->
+                <DockPanel DockPanel.Dock="Top" Margin="24,20,24,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Grid Width="260" Margin="0,0,8,0">
+                            <TextBox x:Name="SearchBox" Padding="32,7,8,7" TextChanged="OnSearchChanged"/>
+                            <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource TextMuted}"
+                                       Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            <TextBlock x:Name="SearchPlaceholder" Text="{DynamicResource Loc.Cmd.SearchPlaceholder}" Foreground="{DynamicResource TextMuted}"
+                                       Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ComboBox x:Name="FilterCombo" Width="185" SelectionChanged="OnFilterChanged" Margin="0,0,6,0">
+                            <ComboBoxItem Content="{DynamicResource Loc.Cmd.FilterAll}" IsSelected="True"/>
+                            <ComboBoxItem Content="{DynamicResource Loc.Cmd.FilterExpiring}"/>
+                            <ComboBoxItem Content="{DynamicResource Loc.Cmd.FilterExpired}"/>
+                            <ComboBoxItem Content="{DynamicResource Loc.Cmd.FilterWeak}"/>
+                        </ComboBox>
+                        <v:LanguageBadgeButton/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="LocationTitle" Style="{StaticResource H1}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="LocationSub" Foreground="{DynamicResource TextDim}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- command bar -->
+                <DockPanel DockPanel.Dock="Top" Margin="21,0,24,10">
+                    <Button DockPanel.Dock="Right" x:Name="MoreBtn" Style="{StaticResource GhostButton}" Click="OnMore">
+                        <TextBlock Text="&#xE712;" FontFamily="{StaticResource Icons}"/>
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{DynamicResource Loc.Nav.NewVault}" Click="OnNewVault"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.UnlockVault}" Click="OnUnlockVault"/>
+                                <Separator/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.AddDecoy}" Click="OnAddDecoy"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.ManageDecoys}" Click="OnManageDecoys"/>
+                                <MenuItem Header="{DynamicResource Loc.Nav.Audit}" Click="OnAudit"/>
+                                <MenuItem Header="{DynamicResource Loc.Nav.Backups}" Click="OnBackups"/>
+                                <MenuItem Header="{DynamicResource Loc.Nav.Appearance}" Click="OnAppearance"/>
+                                <MenuItem Header="{DynamicResource Loc.Nav.Settings}" Click="OnSettings"/>
+                                <Separator/>
+                                <MenuItem Header="{DynamicResource Loc.Nav.LockNow}" InputGestureText="Ctrl+L" Click="OnLock"/>
+                                <MenuItem Header="{DynamicResource Loc.Menu.Exit}" Click="OnExit"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButton}" Click="OnNewEntry" Padding="14,7" ToolTip="Ctrl+N">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="12" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource Loc.Cmd.NewEntry}"/></StackPanel>
+                        </Button>
+                        <Border Width="1" Background="{DynamicResource Line}" Margin="10,6"/>
+                        <Button Style="{StaticResource GhostButton}" Click="OnEditEntry" ToolTip="Enter">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource Loc.Cmd.Edit}"/></StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButton}" Click="OnCopyUser" ToolTip="Ctrl+B">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE77B;" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource Loc.Cmd.CopyUser}"/></StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButton}" Click="OnCopyPassword" ToolTip="Ctrl+C">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource Loc.Cmd.CopyPassword}"/></StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButton}" Click="OnDeleteEntry" ToolTip="Del">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource Loc.Cmd.Delete}"/></StackPanel>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- status bar -->
+                <Border x:Name="StatusBarBorder" DockPanel.Dock="Bottom" Background="{DynamicResource Bg0}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="24,7">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock x:Name="ClipboardIcon" Text="&#xE77F;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}"
+                                       Margin="0,1,6,0" Visibility="Collapsed"/>
+                            <TextBlock x:Name="ClipboardText" Foreground="{DynamicResource Accent}"/>
+                        </StackPanel>
+                        <TextBlock x:Name="StatusText" Foreground="{DynamicResource TextDim}" FontSize="12"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- grid -->
+                <Grid Margin="24,0,24,16">
+                    <DataGrid x:Name="Grid" SelectionMode="Extended" ClipboardCopyMode="None"
+                              MouseDoubleClick="OnGridDoubleClick" PreviewKeyDown="OnGridKeyDown"
+                              BeginningEdit="OnGridBeginningEdit" CellEditEnding="OnGridCellEditEnding"
+                              PreviewMouseLeftButtonDown="OnGridMouseDown" PreviewMouseMove="OnGridMouseMove">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:Name="ColTitle" Header="TITLE" Binding="{Binding Title}" Width="2*" MinWidth="130" EditingElementStyle="{StaticResource GridEditBox}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="FontWeight" Value="{DynamicResource TitleWeight}"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="ColUsername" Header="USERNAME" Binding="{Binding Username}" Width="2*" MinWidth="130" EditingElementStyle="{StaticResource GridEditBox}"/>
+                            <DataGridTextColumn x:Name="ColPassword" Header="PASSWORD" Binding="{Binding Password, Mode=OneWay}" Width="100" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextMuted}"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="ColUrl" Header="URL" Binding="{Binding Url}" Width="1.5*" MinWidth="90" EditingElementStyle="{StaticResource GridEditBox}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextDim}"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="ColCategory" Header="CATEGORY" Binding="{Binding CategoryName, Mode=OneWay}" Width="*" MinWidth="80" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="ColVault" Header="VAULT" Binding="{Binding VaultName, Mode=OneWay}" Width="*" MinWidth="80" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="ColModified" Header="MODIFIED" Binding="{Binding ModifiedText, Mode=OneWay}" SortMemberPath="Modified" Width="100" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="ColExpires" Header="EXPIRES" Binding="{Binding ExpiresText, Mode=OneWay}" SortMemberPath="Expires" Width="100" IsReadOnly="True"/>
+                            <DataGridTemplateColumn x:Name="ColStatus" Header="STATUS" Width="112" SortMemberPath="Status" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="pill" CornerRadius="{DynamicResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Left" BorderThickness="1"
+                                                Background="{DynamicResource AccentTint}" BorderBrush="{DynamicResource AccentDeep}">
+                                            <TextBlock x:Name="txt" Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static model:ExpiryStatus.Expired}">
+                                                <Setter TargetName="pill" Property="Background" Value="{DynamicResource DangerTint}"/>
+                                                <Setter TargetName="pill" Property="BorderBrush" Value="{DynamicResource Danger}"/>
+                                                <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource Danger}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static model:ExpiryStatus.ExpiringSoon}">
+                                                <Setter TargetName="pill" Property="Background" Value="{DynamicResource WarningTint}"/>
+                                                <Setter TargetName="pill" Property="BorderBrush" Value="{DynamicResource Warning}"/>
+                                                <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource Warning}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static model:ExpiryStatus.Disabled}">
+                                                <Setter TargetName="pill" Property="Background" Value="{DynamicResource Bg3}"/>
+                                                <Setter TargetName="pill" Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+                                                <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource TextDim}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{DynamicResource Loc.Cmd.Edit}" InputGestureText="Enter" Click="OnEditEntry"/>
+                                <MenuItem Header="{DynamicResource Loc.Cmd.CopyUser}" InputGestureText="Ctrl+B" Click="OnCopyUser"/>
+                                <MenuItem Header="{DynamicResource Loc.Cmd.CopyPassword}" InputGestureText="Ctrl+C" Click="OnCopyPassword"/>
+                                <Separator/>
+                                <MenuItem Header="{DynamicResource Loc.Cmd.Delete}" InputGestureText="Del" Click="OnDeleteEntry"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                    </DataGrid>
+
+                    <!-- empty state -->
+                    <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False">
+                        <TextBlock Text="&#xE8D7;" FontFamily="{StaticResource Icons}" FontSize="40" Foreground="{DynamicResource Bg4}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmptyText" Text="{DynamicResource Loc.Status.EmptyVault}" FontSize="15" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                        <TextBlock Text="{DynamicResource Loc.Status.EmptyHint}" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Grid>
+
+        <!-- ================= Privacy Veil Overlay (Focus Loss Shield) ================= -->
+        <Border x:Name="PrivacyVeilOverlay" Visibility="Collapsed" Background="{DynamicResource Bg0}" Opacity="0.97">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <v:BrandLogo Size="64" HorizontalAlignment="Center"/>
+                <TextBlock Text="{DynamicResource Loc.Veil.Title}" Style="{StaticResource H1}" HorizontalAlignment="Center" Margin="0,16,0,4"/>
+                <TextBlock Text="{DynamicResource Loc.Veil.Subtitle}" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

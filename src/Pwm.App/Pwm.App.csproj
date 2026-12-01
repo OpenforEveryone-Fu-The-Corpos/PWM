@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pwm.Core\Pwm.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>PWM</AssemblyName>
+    <RootNamespace>Pwm.App</RootNamespace>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\pwm.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Authors>.keng (Studio DLLusion)</Authors>
+    <Company>Studio DLLusion (.keng)</Company>
+    <Product>PWM – Offline Password Vault</Product>
+    <Description>100% Offline Encrypted Password Vault for Windows 10/11 by Studio DLLusion (.keng)</Description>
+    <Copyright>Copyright (c) 2026 DLLusion (https://www.dllusion.com) / .keng</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\pwm.ico" />
+  </ItemGroup>
+
+</Project>

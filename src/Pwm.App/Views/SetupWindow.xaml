@@ -1,0 +1,81 @@
+﻿<Window x:Class="Pwm.App.Views.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Pwm.App.Views"
+        Title="{DynamicResource Loc.Setup.WindowTitle}" Width="600" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource BaseWindow}">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="{DynamicResource StripeHeight}" Background="{DynamicResource Accent}"/>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Bg0}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,12">
+            <DockPanel>
+                <Button Content="{DynamicResource Loc.Setup.ReadLicense}" Style="{StaticResource GhostButton}" Click="OnReadLicense" Padding="10,5"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{DynamicResource Loc.Common.Cancel}" IsCancel="True" MinWidth="90"/>
+                    <Button x:Name="CreateBtn" Content="{DynamicResource Loc.Setup.CreateButton}" IsDefault="True" MinWidth="140" Style="{StaticResource PrimaryButton}" Click="OnCreate"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <StackPanel Margin="28,22,28,18">
+            <DockPanel>
+                <v:LanguageBadgeButton DockPanel.Dock="Right" VerticalAlignment="Top"/>
+                <StackPanel Orientation="Horizontal">
+                    <v:BrandLogo Size="44"/>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Loc.Setup.Heading}" Style="{StaticResource H1}"/>
+                        <TextBlock Text="{DynamicResource Loc.Setup.Subheading}" Foreground="{DynamicResource TextDim}"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+
+            <Border Background="{DynamicResource Bg2}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="12,10" Margin="0,16,0,0">
+                <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Loc.Setup.AirGapNotice}"/>
+            </Border>
+
+            <TextBlock Text="{DynamicResource Loc.Setup.ModeCaption}" Style="{StaticResource Caption}" Margin="0,14,0,6"/>
+            <UniformGrid Columns="2">
+                <RadioButton x:Name="ModeSingle" GroupName="mode" IsChecked="True" Margin="0,0,4,0">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Loc.Setup.ModeSingle}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{DynamicResource Loc.Setup.ModeSingleSub}" FontSize="11" Foreground="{DynamicResource TextDim}"/>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ModePerVault" GroupName="mode" Margin="4,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Loc.Setup.ModePerVault}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{DynamicResource Loc.Setup.ModePerVaultSub}" FontSize="11" Foreground="{DynamicResource TextDim}"/>
+                    </StackPanel>
+                </RadioButton>
+            </UniformGrid>
+
+            <Label Content="{DynamicResource Loc.Setup.FirstVaultName}" Margin="0,10,0,0"/>
+            <TextBox x:Name="VaultName" Text="Personal"/>
+
+            <Label x:Name="PasswordLabel" Content="{DynamicResource Loc.Setup.MasterPassword}"/>
+            <PasswordBox x:Name="Pw1" PasswordChanged="OnPasswordChanged"/>
+            <v:StrengthMeter x:Name="Meter" Margin="0,4,0,0"/>
+
+            <Label Content="{DynamicResource Loc.Setup.ConfirmPassword}"/>
+            <PasswordBox x:Name="Pw2"/>
+
+            <Label Content="{DynamicResource Loc.Setup.KeyfileLabel}"/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Loc.Common.Clear}" Padding="8,4" Margin="4,0,0,0" Click="OnClearKeyfile"/>
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Loc.Setup.GenerateKeyfile}" Padding="8,4" Margin="4,0,0,0" Click="OnGenerateKeyfile"/>
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Loc.Common.Browse}" Padding="8,4" Margin="4,0,0,0" Click="OnBrowseKeyfile"/>
+                <TextBox x:Name="KeyfileBox" IsReadOnly="True" Text="{DynamicResource Loc.Setup.KeyfileNone}" Foreground="{DynamicResource TextDim}"/>
+            </DockPanel>
+
+            <CheckBox x:Name="DpapiCheck" Content="{DynamicResource Loc.Setup.DpapiCheck}" Margin="0,10,0,4"/>
+
+            <Border Background="{DynamicResource Bg2}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="10,8" Margin="0,8,0,0">
+                <CheckBox x:Name="LicenseCheck">
+                    <TextBlock Text="{DynamicResource Loc.Setup.LicenseAccept}" TextWrapping="Wrap" FontSize="11.5"/>
+                </CheckBox>
+            </Border>
+
+            <v:CreditsCard Margin="0,10,0,0"/>
+
+            <TextBlock x:Name="Error" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

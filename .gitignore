@@ -424,7 +424,6 @@ test-results/
 
 # Mac bundle stuff
 *.dmg
-*.app
 
 # content below from: https://github.com/github/gitignore/blob/main/Global/macOS.gitignore
 # General
@@ -482,3 +481,17 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# ============================================================================
+# PWM · Studio DLLusion (.keng) — Vault & Release Hygiene
+# ============================================================================
+*.pwv
+*.key
+workspace.json
+security.json
+appearance.json
+.claude/
+.agent/
+.gemini/
+*.exe
+!/PWM.exe

@@ -1,0 +1,104 @@
+﻿<Window x:Class="Pwm.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Pwm.App.Views"
+        Title="{DynamicResource Loc.Settings.Title}" Width="640" MaxHeight="760" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource BaseWindow}">
+    <Window.Resources>
+        <Style x:Key="Row" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,2"/>
+        </Style>
+        <Style x:Key="Num" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Width" Value="68"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+        </Style>
+        <Style x:Key="Section" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Bg2}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,8"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="{DynamicResource StripeHeight}" Background="{DynamicResource Accent}"/>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Bg0}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="24,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{DynamicResource Loc.Common.Cancel}" IsCancel="True" MinWidth="90"/>
+                <Button Content="{DynamicResource Loc.Common.Save}" IsDefault="True" MinWidth="100" Style="{StaticResource PrimaryButton}" Click="OnSave"/>
+            </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,14,24,14">
+                <DockPanel>
+                    <v:LanguageBadgeButton DockPanel.Dock="Right" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Loc.Settings.Title}" Style="{StaticResource H1}" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <TextBlock Text="{DynamicResource Loc.Settings.SecuritySection}" Style="{StaticResource Caption}" Margin="0,10,0,5"/>
+                <Border Style="{StaticResource Section}">
+                    <StackPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBox x:Name="AutoLockBox" Style="{StaticResource Num}"/>
+                            <TextBlock Text="{DynamicResource Loc.Settings.AutoLock}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBox x:Name="ClipboardBox" Style="{StaticResource Num}"/>
+                            <TextBlock Text="{DynamicResource Loc.Settings.ClipboardClear}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <CheckBox x:Name="LockMinimize" Content="{DynamicResource Loc.Settings.LockMinimize}" Margin="0,6,0,2"/>
+                        <CheckBox x:Name="LockSession" Content="{DynamicResource Loc.Settings.LockSession}" Margin="0,2"/>
+                        <CheckBox x:Name="PrivacyVeilCheck" Content="{DynamicResource Loc.Settings.PrivacyVeil}" Margin="0,2"/>
+                        <CheckBox x:Name="AllowCaptureCheck" Content="{DynamicResource Loc.Settings.AllowCapture}" Margin="0,2"/>
+                        <CheckBox x:Name="DpapiDefaultCheck" Content="{DynamicResource Loc.Settings.DpapiDefault}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{DynamicResource Loc.Settings.BackupSection}" Style="{StaticResource Caption}" Margin="0,10,0,5"/>
+                <Border Style="{StaticResource Section}">
+                    <StackPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBox x:Name="RotationBox" Style="{StaticResource Num}"/>
+                            <TextBlock Text="{DynamicResource Loc.Settings.DefaultRotation}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBox x:Name="WarnBox" Style="{StaticResource Num}"/>
+                            <TextBlock Text="{DynamicResource Loc.Settings.WarnDays}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBox x:Name="RetentionBox" Style="{StaticResource Num}"/>
+                            <TextBlock Text="{DynamicResource Loc.Settings.BackupRetention}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{DynamicResource Loc.Settings.ModeSection}" Style="{StaticResource Caption}" Margin="0,10,0,5"/>
+                <UniformGrid Columns="2">
+                    <RadioButton x:Name="ModeSingle" GroupName="mode" Margin="0,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Loc.Setup.ModeSingle}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource Loc.Setup.ModeSingleSub}" FontSize="11" Foreground="{DynamicResource TextDim}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="ModePerVault" GroupName="mode" Margin="4,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Loc.Setup.ModePerVault}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource Loc.Setup.ModePerVaultSub}" FontSize="11" Foreground="{DynamicResource TextDim}"/>
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+
+                <DockPanel Margin="0,9,0,0">
+                    <Button x:Name="ChangePwBtn" DockPanel.Dock="Left" Content="{DynamicResource Loc.Settings.ChangeMasterPw}" Margin="0" Padding="10,5" Click="OnChangePassword"/>
+                    <Button DockPanel.Dock="Left" Content="{DynamicResource Loc.Settings.AppearanceBtn}" Margin="8,0,0,0" Padding="10,5" Click="OnAppearance"/>
+                    <TextBlock x:Name="DataFolder" Foreground="{DynamicResource TextMuted}" FontSize="11" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </DockPanel>
+
+                <TextBlock Text="{DynamicResource Loc.Settings.CreditsSection}" Style="{StaticResource Caption}" Margin="0,10,0,5"/>
+                <v:CreditsCard/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

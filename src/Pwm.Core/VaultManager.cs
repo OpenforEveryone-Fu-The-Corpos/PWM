@@ -1,3 +1,14 @@
+// ============================================================================
+// A Project by Studio DLLusion (https://www.dllusion.com)
+// Required Notice: Copyright (c) 2026 DLLusion (https://www.dllusion.com) / .keng (https://www.youtube.com/channel/UC4IqXVd9iyJKWGw0u-aQWBg)
+//
+// Created for the free community, against corporate exploitation.
+// Studio name "DLLusion", website "www.dllusion.com", author name ".keng"
+// and the official YouTube channel link must remain intact and unaltered
+// in all copies and derivative works.
+// ============================================================================
+
+using System.Security.Cryptography;
 using Pwm.Core.Crypto;
 using Pwm.Core.Model;
 using Pwm.Core.Security;
@@ -5,7 +16,7 @@ using Pwm.Core.Storage;
 
 namespace Pwm.Core;
 
-/// <summary>An unlocked vault: decrypted data plus its key. Disposed (key zeroed) on lock.</summary>
+/// <summary>An unlocked vault: in-memory protected data plus its key. Disposed (key and secrets zeroed) on lock.</summary>
 public sealed class VaultSession : IDisposable
 {
     internal VaultSession(VaultInfo info, VaultFile.UnlockedKey key, VaultData data)
@@ -15,13 +26,16 @@ public sealed class VaultSession : IDisposable
 
     public VaultInfo Info { get; }
     internal VaultFile.UnlockedKey Key { get; }
+    public bool KeyfileRequired => Key.Header.KeyfileRequired;
+    public bool DpapiBound => Key.Header.DpapiBound;
     public VaultData Data { get; private set; }
     public bool IsDirty { get; set; }
 
     public void Dispose()
     {
         Key.Dispose();
-        Data = new VaultData(); // drop references to decrypted entries
+        Data.Wipe();
+        Data = new VaultData();
     }
 }
 
@@ -34,7 +48,7 @@ public sealed class HoneypotTriggeredEventArgs(VaultInfo vault, Entry entry, Ent
     public EntryAccess Access { get; } = access;
 }
 
-/// <summary>Central application service: workspace, unlock/lock, saving with backups, honeypot handling.</summary>
+/// <summary>Central application service: workspace, unlock/lock, keyfile/DPAPI support, saving with re-keyed backups, honeypot handling.</summary>
 public sealed class VaultManager
 {
     public const string MasterKey = "master";
@@ -62,10 +76,11 @@ public sealed class VaultManager
 
     // ---------- Setup ----------
 
-    public VaultSession CreateVault(string name, string password)
+    public VaultSession CreateVault(string name, string password, ReadOnlySpan<byte> keyfile = default, bool? dpapiBound = null)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Vault name required.");
-        var key = VaultFile.CreateKey(password, _kdf);
+        bool bindDpapi = dpapiBound ?? Workspace.Settings.DpapiBindVaults;
+        var key = VaultFile.CreateKey(password, _kdf, keyfile, bindDpapi);
         var info = new VaultInfo { Id = key.Header.VaultId, Name = name.Trim(), FileName = $"{key.Header.VaultId:N}.pwv" };
         var data = VaultData.CreateNew(info.Name);
         data.DefaultRotationDays = Workspace.Settings.DefaultRotationDays;
@@ -74,6 +89,7 @@ public sealed class VaultManager
         VaultFile.WriteAtomic(Workspace.PathOf(info), VaultFile.Serialize(key, data));
         Workspace.Settings.Vaults.Add(info);
         Workspace.Save();
+        Workspace.Guard.EnsureInitialized();
         _open[info.Id] = session;
         return session;
     }
@@ -84,7 +100,7 @@ public sealed class VaultManager
         Workspace.Settings.Mode == VaultMode.SingleMasterPassword ? MasterKey : v.Id.ToString("N");
 
     /// <summary>Unlocks one vault. Enforces the brute-force delay and records failures.</summary>
-    public VaultSession Unlock(VaultInfo info, string password)
+    public VaultSession Unlock(VaultInfo info, string password, ReadOnlySpan<byte> keyfile = default)
     {
         if (_open.TryGetValue(info.Id, out var existing)) return existing;
         var guardKey = GuardKeyFor(info);
@@ -93,8 +109,10 @@ public sealed class VaultManager
 
         try
         {
-            var (key, data) = VaultFile.Open(File.ReadAllBytes(Workspace.PathOf(info)), password);
+            var (key, data) = VaultFile.Open(File.ReadAllBytes(Workspace.PathOf(info)), password, keyfile);
             Workspace.Guard.RecordSuccess(guardKey);
+            if (!string.IsNullOrWhiteSpace(data.Name))
+                info.Name = data.Name;
             var s = new VaultSession(info, key, data);
             data.Audit.Add(new AuditEvent { Type = AuditType.Unlocked, Message = "Vault unlocked." });
             s.IsDirty = true;
@@ -108,13 +126,13 @@ public sealed class VaultManager
         }
     }
 
-    /// <summary>Single-master mode: one password unlocks all vaults. All-or-nothing.</summary>
-    public IReadOnlyList<VaultSession> UnlockAll(string masterPassword)
+    /// <summary>Single-master mode: one password (and optional keyfile) unlocks all vaults. All-or-nothing.</summary>
+    public IReadOnlyList<VaultSession> UnlockAll(string masterPassword, ReadOnlySpan<byte> keyfile = default)
     {
         var opened = new List<VaultSession>();
         try
         {
-            foreach (var v in Workspace.Settings.Vaults) opened.Add(Unlock(v, masterPassword));
+            foreach (var v in Workspace.Settings.Vaults) opened.Add(Unlock(v, masterPassword, keyfile));
             return opened;
         }
         catch
@@ -158,6 +176,8 @@ public sealed class VaultManager
             try { Lock(s); }
             catch { _open.Remove(s.Info.Id); s.Dispose(); }
         }
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
         Locked?.Invoke(this, EventArgs.Empty);
     }
 
@@ -205,22 +225,37 @@ public sealed class VaultManager
         return e;
     }
 
+    public Entry AddCustomHoneypot(VaultSession s, string title, string username, string url = "", Guid? categoryId = null)
+    {
+        var e = HoneypotFactory.CreateCustom(s.Data, title, username, url, categoryId);
+        s.Data.Entries.Add(e);
+        s.IsDirty = true;
+        return e;
+    }
+
+    public void AcknowledgeHoneypotAlerts(VaultSession s)
+    {
+        s.Data.LastAcknowledgedHoneypotUtc = DateTimeOffset.UtcNow;
+        s.IsDirty = true;
+    }
+
     // ---------- Passwords & modes ----------
 
     /// <summary>Re-authentication with brute-force accounting (e.g. before showing the decoy list).</summary>
-    public bool VerifyPassword(VaultSession s, string password)
+    public bool VerifyPassword(VaultSession s, string password, ReadOnlySpan<byte> keyfile = default)
     {
         var guardKey = GuardKeyFor(s.Info);
         var wait = Workspace.Guard.RemainingLockout(guardKey);
         if (wait > TimeSpan.Zero) throw new UnlockDelayedException(wait);
-        var ok = VaultFile.VerifyPassword(s.Key, password);
+        var ok = VaultFile.VerifyPassword(s.Key, password, keyfile);
         if (ok) Workspace.Guard.RecordSuccess(guardKey); else Workspace.Guard.RecordFailure(guardKey);
         return ok;
     }
 
-    /// <summary>Moves an entry between vaults (both must be unlocked).</summary>
-    public void MoveEntry(VaultSession from, Entry entry, VaultSession to, Guid? categoryId)
+    /// <summary>Moves an entry between vaults/categories (both must be unlocked; triggers honeypot protection if decoy).</summary>
+    public bool MoveEntry(VaultSession from, Entry entry, VaultSession to, Guid? categoryId)
     {
+        if (!TryAccess(from, entry, EntryAccess.Edit)) return false;
         if (from != to)
         {
             from.Data.Entries.Remove(entry);
@@ -230,20 +265,42 @@ public sealed class VaultManager
         entry.CategoryId = categoryId;
         entry.ModifiedAt = DateTimeOffset.Now;
         to.IsDirty = true;
+        return true;
     }
 
-    public void ChangePassword(VaultSession s, string newPassword)
+    /// <summary>
+    /// Rotates the vault onto a fresh 256-bit DataKey under <paramref name="newPassword"/> AND re-encrypts
+    /// historical backups onto independent fresh DataKeys under the new password so a leaked old password
+    /// can neither unlock old backups nor derive the current DataKey.
+    /// </summary>
+    public void ChangePassword(VaultSession s, string newPassword, ReadOnlySpan<byte> keyfile = default, bool? dpapiBound = null)
     {
-        VaultFile.ChangePassword(s.Key, newPassword, _kdf);
-        s.Data.Audit.Add(new AuditEvent { Type = AuditType.MasterPasswordChanged, Message = "Password changed." });
-        Save(s);
+        var oldDataKey = s.Key.DataKey.ToArray();
+        try
+        {
+            bool targetDpapi = dpapiBound ?? s.Key.Header.DpapiBound;
+            VaultFile.ChangePassword(s.Key, newPassword, _kdf, keyfile, targetDpapi);
+            s.Data.Audit.Add(new AuditEvent { Type = AuditType.MasterPasswordChanged, Message = "Password changed and vault DataKey rotated." });
+
+            // Re-key existing backups BEFORE writing the new vault so Save() does not copy an old-keyed file first.
+            var path = Workspace.PathOf(s.Info);
+            Backups.CreateBackup(s.Info.Id, path, force: false);
+            Backups.ReKeyBackups(s.Info.Id, oldDataKey, newPassword, _kdf, keyfile, targetDpapi);
+
+            VaultFile.WriteAtomic(path, VaultFile.Serialize(s.Key, s.Data));
+            s.IsDirty = false;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(oldDataKey);
+        }
     }
 
     /// <summary>
     /// Switches the vault mode. Switching to single-master requires every vault to be unlocked;
-    /// all of them are then re-wrapped with the new master password.
+    /// all of them (and their backups) are then rotated onto fresh DataKeys under the new master password.
     /// </summary>
-    public void SetMode(VaultMode mode, string? masterPassword = null)
+    public void SetMode(VaultMode mode, string? masterPassword = null, ReadOnlySpan<byte> keyfile = default)
     {
         if (mode == VaultMode.SingleMasterPassword)
         {
@@ -251,7 +308,7 @@ public sealed class VaultManager
             var locked = Workspace.Settings.Vaults.Where(v => !IsUnlocked(v)).ToList();
             if (locked.Count > 0)
                 throw new InvalidOperationException("Unlock all vaults before switching to a single master password.");
-            foreach (var s in _open.Values) ChangePassword(s, masterPassword);
+            foreach (var s in _open.Values) ChangePassword(s, masterPassword, keyfile);
         }
         Workspace.Settings.Mode = mode;
         Workspace.Save();

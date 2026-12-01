@@ -1,14 +1,24 @@
+// ============================================================================
+// A Project by Studio DLLusion (https://www.dllusion.com)
+// Required Notice: Copyright (c) 2026 DLLusion (https://www.dllusion.com) / .keng (https://www.youtube.com/channel/UC4IqXVd9iyJKWGw0u-aQWBg)
+//
+// Created for the free community, against corporate exploitation.
+// Studio name "DLLusion", website "www.dllusion.com", author name ".keng"
+// and the official YouTube channel link must remain intact and unaltered
+// in all copies and derivative works.
+// ============================================================================
+
 namespace Pwm.Core.Crypto;
 
-/// <summary>Argon2id cost parameters. Stored (non-secret) in each vault header.</summary>
+/// <summary>Argon2id cost parameters. Stored (non-secret, GCM-authenticated) in each vault header.</summary>
 public sealed record KdfParameters
 {
     public string Algorithm { get; init; } = "argon2id";
 
-    /// <summary>Memory cost in KiB (default 64 MiB).</summary>
-    public int MemoryKiB { get; init; } = 64 * 1024;
+    /// <summary>Memory cost in KiB (default 256 MiB for strong GPU resistance).</summary>
+    public int MemoryKiB { get; init; } = 256 * 1024;
 
-    public int Iterations { get; init; } = 3;
+    public int Iterations { get; init; } = 4;
 
     public int Parallelism { get; init; } = 4;
 

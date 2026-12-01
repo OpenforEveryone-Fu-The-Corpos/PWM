@@ -1,9 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Version>1.0.0</Version>
+    <Authors>.keng (Studio DLLusion)</Authors>
+    <Company>Studio DLLusion (.keng)</Company>
+    <Product>PWM – Offline Password Vault</Product>
+    <Copyright>Copyright (c) 2026 DLLusion (https://www.dllusion.com) / .keng</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
