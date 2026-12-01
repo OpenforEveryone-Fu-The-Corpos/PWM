@@ -48,15 +48,16 @@ Developed by **[Studio DLLusion](https://www.dllusion.com)** (`www.dllusion.com`
 
 <a id="download"></a>
 
-## Download & Run (Portable Windows EXE)
+## Download & Install (Windows)
 
-Download and launch the self-contained single-file Windows x64 executable directly from this repository — **no `.NET` installation and no administrator rights required**:
+Download and run the Windows setup installer directly from this repository — **no `.NET` installation and no administrator rights required**:
 
-* **[Download PWM.exe (v1.0.0)](https://github.com/OpenforEveryone-Fu-The-Corpos/PWM/raw/main/PWM.exe)** (`68.51 MB` · [`PWM.exe`](PWM.exe))
+* **[Download PWM-Setup.exe (v1.0.0)](https://github.com/OpenforEveryone-Fu-The-Corpos/PWM/raw/main/PWM-Setup.exe)** (`62.46 MB` · [`PWM-Setup.exe`](PWM-Setup.exe))
 * **Platform**: Windows 10 (20H1+) / Windows 11 (64-bit), completely self-contained.
-* **Portable Custom Folder**: Run `PWM.exe --data <folder>` to store vaults on an encrypted USB drive or custom path (default: `%LOCALAPPDATA%\PWM`, automatically sealed with current-user NTFS ACLs).
+* **No Admin Privileges Required**: Installs per-user into `%LOCALAPPDATA%\Programs\PWM` with Start Menu and optional Desktop shortcuts plus a clean Windows Uninstaller. Encrypted local vaults in `%LOCALAPPDATA%\PWM` are never deleted on upgrade or uninstall.
+* **Portable Custom Folder**: Launch `PWM.exe --data <folder>` to store vaults on an encrypted USB drive or custom path.
 * **Windows SmartScreen Note**: Because this is a free, unsigned community release, Windows Defender SmartScreen may display a prompt on first launch — click **More info** → **Run anyway**, verify the SHA-256 hash below, or [build directly from source](#clone).
-* **SHA-256 (`PWM.exe`)**: `0D305ABAC9C9542E19CE6DEF28FA09579EF2C0FFD880643A59E88143B162E23E`
+* **SHA-256 (`PWM-Setup.exe`)**: `85C3FBAC192D5511C373449FA55FB2914F7A1B3C0E3283F5CBBEBC73E8FFE484`
 
 <img src="assets/dllusion-divider.svg" alt="" width="100%" />
 
@@ -152,9 +153,10 @@ dotnet build Pwm.sln -c Release
 # 2. Run the full xUnit security, crypto, localization & air-gap test suite
 dotnet test tests/Pwm.Core.Tests -c Release
 
-# 3. Launch in development mode or build the standalone single-file PWM.exe
+# 3. Launch in development mode, build portable PWM.exe, or build Windows installer PWM-Setup.exe
 dotnet run --project src/Pwm.App
 powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
+powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1
 ```
 
 <img src="assets/dllusion-divider.svg" alt="" width="100%" />

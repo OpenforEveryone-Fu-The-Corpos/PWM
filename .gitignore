@@ -494,4 +494,4 @@ appearance.json
 .agent/
 .gemini/
 *.exe
-!/PWM.exe
+!/PWM-Setup.exe
