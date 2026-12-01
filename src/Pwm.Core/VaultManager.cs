@@ -1,0 +1,275 @@
+using Pwm.Core.Crypto;
+using Pwm.Core.Model;
+using Pwm.Core.Security;
+using Pwm.Core.Storage;
+
+namespace Pwm.Core;
+
+/// <summary>An unlocked vault: decrypted data plus its key. Disposed (key zeroed) on lock.</summary>
+public sealed class VaultSession : IDisposable
+{
+    internal VaultSession(VaultInfo info, VaultFile.UnlockedKey key, VaultData data)
+    {
+        Info = info; Key = key; Data = data;
+    }
+
+    public VaultInfo Info { get; }
+    internal VaultFile.UnlockedKey Key { get; }
+    public VaultData Data { get; private set; }
+    public bool IsDirty { get; set; }
+
+    public void Dispose()
+    {
+        Key.Dispose();
+        Data = new VaultData(); // drop references to decrypted entries
+    }
+}
+
+public enum EntryAccess { RevealPassword, CopyPassword, CopyUsername, Edit, Export }
+
+public sealed class HoneypotTriggeredEventArgs(VaultInfo vault, Entry entry, EntryAccess access) : EventArgs
+{
+    public VaultInfo Vault { get; } = vault;
+    public Entry Entry { get; } = entry;
+    public EntryAccess Access { get; } = access;
+}
+
+/// <summary>Central application service: workspace, unlock/lock, saving with backups, honeypot handling.</summary>
+public sealed class VaultManager
+{
+    public const string MasterKey = "master";
+
+    private readonly Dictionary<Guid, VaultSession> _open = new();
+    private readonly KdfParameters _kdf;
+
+    public VaultManager(Workspace workspace, KdfParameters? kdf = null)
+    {
+        Workspace = workspace;
+        _kdf = kdf ?? KdfParameters.Default;
+        Backups = new BackupService(workspace.BackupFolder, () => workspace.Settings.BackupRetention);
+    }
+
+    public Workspace Workspace { get; }
+    public BackupService Backups { get; }
+    public IReadOnlyCollection<VaultSession> OpenVaults => _open.Values;
+    public bool IsAnyUnlocked => _open.Count > 0;
+
+    public event EventHandler<HoneypotTriggeredEventArgs>? HoneypotTriggered;
+    public event EventHandler? Locked;
+
+    public bool IsUnlocked(VaultInfo v) => _open.ContainsKey(v.Id);
+    public VaultSession? SessionFor(Guid vaultId) => _open.GetValueOrDefault(vaultId);
+
+    // ---------- Setup ----------
+
+    public VaultSession CreateVault(string name, string password)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Vault name required.");
+        var key = VaultFile.CreateKey(password, _kdf);
+        var info = new VaultInfo { Id = key.Header.VaultId, Name = name.Trim(), FileName = $"{key.Header.VaultId:N}.pwv" };
+        var data = VaultData.CreateNew(info.Name);
+        data.DefaultRotationDays = Workspace.Settings.DefaultRotationDays;
+        data.Audit.Add(new AuditEvent { Type = AuditType.VaultCreated, Message = $"Vault '{info.Name}' created." });
+        var session = new VaultSession(info, key, data);
+        VaultFile.WriteAtomic(Workspace.PathOf(info), VaultFile.Serialize(key, data));
+        Workspace.Settings.Vaults.Add(info);
+        Workspace.Save();
+        _open[info.Id] = session;
+        return session;
+    }
+
+    // ---------- Unlock ----------
+
+    public string GuardKeyFor(VaultInfo v) =>
+        Workspace.Settings.Mode == VaultMode.SingleMasterPassword ? MasterKey : v.Id.ToString("N");
+
+    /// <summary>Unlocks one vault. Enforces the brute-force delay and records failures.</summary>
+    public VaultSession Unlock(VaultInfo info, string password)
+    {
+        if (_open.TryGetValue(info.Id, out var existing)) return existing;
+        var guardKey = GuardKeyFor(info);
+        var wait = Workspace.Guard.RemainingLockout(guardKey);
+        if (wait > TimeSpan.Zero) throw new UnlockDelayedException(wait);
+
+        try
+        {
+            var (key, data) = VaultFile.Open(File.ReadAllBytes(Workspace.PathOf(info)), password);
+            Workspace.Guard.RecordSuccess(guardKey);
+            var s = new VaultSession(info, key, data);
+            data.Audit.Add(new AuditEvent { Type = AuditType.Unlocked, Message = "Vault unlocked." });
+            s.IsDirty = true;
+            _open[info.Id] = s;
+            return s;
+        }
+        catch (AuthenticationFailedException)
+        {
+            Workspace.Guard.RecordFailure(guardKey);
+            throw;
+        }
+    }
+
+    /// <summary>Single-master mode: one password unlocks all vaults. All-or-nothing.</summary>
+    public IReadOnlyList<VaultSession> UnlockAll(string masterPassword)
+    {
+        var opened = new List<VaultSession>();
+        try
+        {
+            foreach (var v in Workspace.Settings.Vaults) opened.Add(Unlock(v, masterPassword));
+            return opened;
+        }
+        catch
+        {
+            foreach (var s in opened) { _open.Remove(s.Info.Id); s.Dispose(); }
+            throw;
+        }
+    }
+
+    // ---------- Save / lock ----------
+
+    /// <summary>Saves a vault: backs up the current file first (versioned), then writes atomically.</summary>
+    public void Save(VaultSession s)
+    {
+        var path = Workspace.PathOf(s.Info);
+        Backups.CreateBackup(s.Info.Id, path, force: false);
+        VaultFile.WriteAtomic(path, VaultFile.Serialize(s.Key, s.Data));
+        s.IsDirty = false;
+    }
+
+    public void SaveAll()
+    {
+        foreach (var s in _open.Values.Where(s => s.IsDirty).ToList()) Save(s);
+    }
+
+    public void Lock(VaultSession s, bool save = true)
+    {
+        if (save)
+        {
+            s.Data.Audit.Add(new AuditEvent { Type = AuditType.Locked, Message = "Vault locked." });
+            Save(s);
+        }
+        _open.Remove(s.Info.Id);
+        s.Dispose();
+    }
+
+    public void LockAll()
+    {
+        foreach (var s in _open.Values.ToList())
+        {
+            try { Lock(s); }
+            catch { _open.Remove(s.Info.Id); s.Dispose(); }
+        }
+        Locked?.Invoke(this, EventArgs.Empty);
+    }
+
+    // ---------- Entry access (honeypot check) ----------
+
+    /// <summary>
+    /// Must be called before any sensitive access to an entry. Returns false if the entry was a honeypot:
+    /// in that case the event is audited, persisted, an alert is stored and every vault is locked.
+    /// </summary>
+    public bool TryAccess(VaultSession s, Entry entry, EntryAccess access)
+    {
+        if (entry.IsHoneypot)
+        {
+            s.Data.Audit.Add(new AuditEvent
+            {
+                Type = AuditType.HoneypotTriggered,
+                EntryId = entry.Id,
+                Message = $"Decoy entry '{entry.Title}' accessed ({access}). All vaults locked.",
+            });
+            try { Save(s); } catch { /* lock anyway */ }
+            Workspace.Guard.RecordHoneypotAlert();
+            HoneypotTriggered?.Invoke(this, new HoneypotTriggeredEventArgs(s.Info, entry, access));
+            LockAll();
+            return false;
+        }
+        var type = access switch
+        {
+            EntryAccess.RevealPassword => AuditType.PasswordRevealed,
+            EntryAccess.CopyPassword => AuditType.PasswordCopied,
+            _ => (AuditType?)null,
+        };
+        if (type is { } t)
+        {
+            s.Data.Audit.Add(new AuditEvent { Type = t, EntryId = entry.Id, Message = $"{access}: {entry.Title}" });
+            s.IsDirty = true;
+        }
+        return true;
+    }
+
+    public Entry AddHoneypot(VaultSession s)
+    {
+        var e = HoneypotFactory.Create(s.Data);
+        s.Data.Entries.Add(e);
+        s.IsDirty = true;
+        return e;
+    }
+
+    // ---------- Passwords & modes ----------
+
+    /// <summary>Re-authentication with brute-force accounting (e.g. before showing the decoy list).</summary>
+    public bool VerifyPassword(VaultSession s, string password)
+    {
+        var guardKey = GuardKeyFor(s.Info);
+        var wait = Workspace.Guard.RemainingLockout(guardKey);
+        if (wait > TimeSpan.Zero) throw new UnlockDelayedException(wait);
+        var ok = VaultFile.VerifyPassword(s.Key, password);
+        if (ok) Workspace.Guard.RecordSuccess(guardKey); else Workspace.Guard.RecordFailure(guardKey);
+        return ok;
+    }
+
+    /// <summary>Moves an entry between vaults (both must be unlocked).</summary>
+    public void MoveEntry(VaultSession from, Entry entry, VaultSession to, Guid? categoryId)
+    {
+        if (from != to)
+        {
+            from.Data.Entries.Remove(entry);
+            to.Data.Entries.Add(entry);
+            from.IsDirty = true;
+        }
+        entry.CategoryId = categoryId;
+        entry.ModifiedAt = DateTimeOffset.Now;
+        to.IsDirty = true;
+    }
+
+    public void ChangePassword(VaultSession s, string newPassword)
+    {
+        VaultFile.ChangePassword(s.Key, newPassword, _kdf);
+        s.Data.Audit.Add(new AuditEvent { Type = AuditType.MasterPasswordChanged, Message = "Password changed." });
+        Save(s);
+    }
+
+    /// <summary>
+    /// Switches the vault mode. Switching to single-master requires every vault to be unlocked;
+    /// all of them are then re-wrapped with the new master password.
+    /// </summary>
+    public void SetMode(VaultMode mode, string? masterPassword = null)
+    {
+        if (mode == VaultMode.SingleMasterPassword)
+        {
+            if (string.IsNullOrEmpty(masterPassword)) throw new ArgumentException("Master password required.");
+            var locked = Workspace.Settings.Vaults.Where(v => !IsUnlocked(v)).ToList();
+            if (locked.Count > 0)
+                throw new InvalidOperationException("Unlock all vaults before switching to a single master password.");
+            foreach (var s in _open.Values) ChangePassword(s, masterPassword);
+        }
+        Workspace.Settings.Mode = mode;
+        Workspace.Save();
+    }
+
+    public void RemoveVault(VaultInfo info)
+    {
+        if (_open.TryGetValue(info.Id, out var s)) Lock(s);
+        var path = Workspace.PathOf(info);
+        Backups.CreateBackup(info.Id, path); // keep a final encrypted copy
+        if (File.Exists(path)) File.Delete(path);
+        Workspace.Settings.Vaults.RemoveAll(v => v.Id == info.Id);
+        Workspace.Save();
+    }
+}
+
+public sealed class UnlockDelayedException(TimeSpan wait)
+    : Exception($"Too many failed attempts. Try again in {Math.Ceiling(wait.TotalSeconds)} seconds.")
+{
+    public TimeSpan Wait { get; } = wait;
+}
